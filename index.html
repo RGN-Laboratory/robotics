@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RGN Robotics | RGN Laboratory</title>
+    <meta name="theme-color" content="#080808" />
+    <link rel="icon" href="logo.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&family=Chakra+Petch:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: #080808;
+        color: #f4f4f4;
+        font:
+          17px/1.6 "Chakra Petch",
+          sans-serif;
+        overflow-x: hidden;
+      }
+      h1,
+      h2,
+      h3,
+      .brand {
+        font-family: Orbitron, sans-serif;
+        line-height: 1.15;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      p {
+        color: #a8a8a8;
+      }
+      :focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+      #bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+      }
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 5vw;
+        position: sticky;
+        top: 0;
+        background: #080808dd;
+        border-bottom: 1px solid #ffffff26;
+        z-index: 2;
+      }
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .brand img {
+        width: 44px;
+        height: 44px;
+        object-fit: contain;
+      }
+      header {
+        min-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 50px 5vw;
+      }
+      .hud {
+        width: min(430px, 84vw);
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        position: relative;
+        perspective: 900px;
+      }
+      .hud i {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 14px dashed #ffffff22;
+        animation: spin 30s linear infinite;
+      }
+      .hud i + i {
+        inset: 9%;
+        border: 2px solid #fff3;
+        border-top-color: #fff;
+        border-bottom-color: #fff;
+        animation: spin 8s linear infinite reverse;
+      }
+      .hud img {
+        width: 62%;
+        height: 62%;
+        object-fit: contain;
+        filter: drop-shadow(0 0 28px #fff6);
+        transition: transform 0.15s;
+      }
+      h1 {
+        font-size: clamp(2rem, 7vw, 4.6rem);
+        text-shadow: 0 0 28px #fff6;
+        margin: 28px 0 12px;
+      }
+      .btn {
+        font:
+          500 0.85rem Orbitron,
+          sans-serif;
+        border: 1px solid #888;
+        padding: 12px 20px;
+        margin-top: 20px;
+        display: inline-block;
+        transition: 0.25s;
+        clip-path: polygon(
+          10px 0,
+          100% 0,
+          100% calc(100% - 10px),
+          calc(100% - 10px) 100%,
+          0 100%,
+          0 10px
+        );
+      }
+      .btn:hover {
+        background: #fff;
+        color: #000;
+      }
+      section {
+        max-width: 1150px;
+        margin: auto;
+        padding: 80px 5vw;
+      }
+      h2 {
+        font-size: clamp(1.5rem, 4vw, 2.4rem);
+        margin-bottom: 22px;
+      }
+      #arm {
+        display: block;
+        width: 100%;
+        height: 440px;
+        margin-top: 20px;
+        border: 1px solid #ffffff55;
+        background: #000d;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      #read {
+        margin-top: 12px;
+        font:
+          15px ui-monospace,
+          monospace;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+        gap: 18px;
+      }
+      .card {
+        border: 1px solid #ffffff2e;
+        background: #0c0c0cee;
+        padding: 28px;
+        position: relative;
+        transition: 0.3s;
+      }
+      .card:first-child {
+        grid-column: 1/-1;
+      }
+      .card::before,
+      .card::after {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border: solid #fff;
+        transition: 0.3s;
+      }
+      .card::before {
+        top: -1px;
+        left: -1px;
+        border-width: 2px 0 0 2px;
+      }
+      .card::after {
+        bottom: -1px;
+        right: -1px;
+        border-width: 0 2px 2px 0;
+      }
+      .card:hover::before,
+      .card:hover::after {
+        width: 45%;
+        height: 45%;
+      }
+      .card:hover {
+        transform: translateY(-5px);
+      }
+      h3 {
+        font-size: 1rem;
+        margin-bottom: 10px;
+      }
+      footer {
+        border-top: 1px solid #ffffff26;
+        padding: 36px 5vw;
+        color: #999;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <nav>
+      <a class="brand" href="#top"><img src="logo.png" alt="" />RGN Robotics</a
+      ><a href="https://rgnlabs.in">RGN Laboratory</a>
+    </nav>
+    <header id="top">
+      <div class="hud">
+        <i></i><i></i><img id="logo" src="logo.png" alt="RGN Robotics emblem" />
+      </div>
+      <h1>RGN Robotics</h1>
+      <p>
+        Intelligent machines, autonomous systems and automation technologies.
+      </p>
+      <a class="btn" href="#lab">Move the robot arm</a>
+    </header>
+    <section id="lab">
+      <h2>Robot arm simulator</h2>
+      <p>
+        Point, click or drag inside the panel. The arm uses inverse kinematics
+        to work out how each joint should bend to reach the target.
+      </p>
+      <canvas
+        id="arm"
+        role="img"
+        aria-label="Three-joint robot arm that reaches toward the pointer"
+      ></canvas>
+      <div id="read"></div>
+    </section>
+    <section>
+      <h2>Areas of work</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Industrial and service robotics</h3>
+          <p>Machines that work in factories and help people in daily life.</p>
+        </article>
+        <article class="card">
+          <h3>Robot kinematics and dynamics</h3>
+          <p>The mathematics of motion, joints and forces.</p>
+        </article>
+        <article class="card">
+          <h3>Autonomous navigation and SLAM</h3>
+          <p>Mapping an unknown space while tracking position within it.</p>
+        </article>
+        <article class="card">
+          <h3>Drones and unmanned systems</h3>
+          <p>
+            Flight and ground platforms that sense and act with limited
+            supervision.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Robot Operating System (ROS)</h3>
+          <p>
+            Connecting sensors, planners and actuators with shared software
+            tools.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Computer vision for robotics</h3>
+          <p>
+            Helping robots detect, locate and understand what is around them.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Robotic control and simulation</h3>
+          <p>
+            Testing behaviour virtually and controlling it precisely on
+            hardware.
+          </p>
+        </article>
+      </div>
+    </section>
+    <footer>
+      <span>© 2026 RGN Laboratory. All rights reserved.</span
+      ><a href="https://github.com/RGN-Laboratory">GitHub</a>
+    </footer>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      const arm = $("#arm"),
+        a = arm.getContext("2d"),
+        cv = $("#bg"),
+        c = cv.getContext("2d");
+      let W,
+        H,
+        w,
+        h,
+        len,
+        base,
+        P,
+        goal = null,
+        used = 0,
+        mx = 0;
+      function size() {
+        W = cv.width = innerWidth;
+        H = cv.height = innerHeight;
+        w = arm.width = arm.clientWidth;
+        h = arm.height = arm.clientHeight;
+        len = Math.min(w * 0.17, h * 0.27);
+        base = { x: w / 2, y: h - 30 };
+        P = [0, 1, 2, 3].map((i) => ({
+          x: base.x + i * 9,
+          y: base.y - i * len,
+        }));
+        if (still) frame(0);
+      }
+      function aim(e) {
+        const b = arm.getBoundingClientRect();
+        goal = {
+          x: ((e.clientX - b.left) * w) / b.width,
+          y: ((e.clientY - b.top) * h) / b.height,
+        };
+        used = performance.now();
+        if (still) frame(0);
+      }
+      arm.onpointermove = arm.onpointerdown = aim;
+      function pull(p, q) {
+        const d = Math.hypot(p.x - q.x, p.y - q.y) || 1;
+        p.x = q.x + ((p.x - q.x) * len) / d;
+        p.y = q.y + ((p.y - q.y) * len) / d;
+      }
+      function solve(t) {
+        for (let k = 0; k < 12; k++) {
+          Object.assign(P[3], t);
+          for (let i = 2; i >= 0; i--) pull(P[i], P[i + 1]);
+          Object.assign(P[0], base);
+          for (let i = 1; i < 4; i++) pull(P[i], P[i - 1]);
+        }
+      }
+      function frame(t) {
+        const idle = !goal || t - used > 3000,
+          target = idle
+            ? {
+                x: base.x + Math.cos(t / 1100) * len * 1.8,
+                y: base.y - len * 1.5 + Math.sin(t / 700) * len * 0.6,
+              }
+            : goal;
+        solve(target);
+        a.clearRect(0, 0, w, h);
+        a.lineCap = "round";
+        for (let i = 0; i < 3; i++) {
+          for (const [s, k] of [
+            [24 - i * 5, "#ddd"],
+            [6, "#333"],
+          ]) {
+            a.lineWidth = s;
+            a.strokeStyle = k;
+            a.beginPath();
+            a.moveTo(P[i].x, P[i].y);
+            a.lineTo(P[i + 1].x, P[i + 1].y);
+            a.stroke();
+          }
+        }
+        a.lineWidth = 3;
+        a.strokeStyle = "#fff";
+        a.fillStyle = "#000";
+        for (const p of P) {
+          a.beginPath();
+          a.arc(p.x, p.y, 9, 0, 7);
+          a.fill();
+          a.stroke();
+        }
+        a.fillStyle = "#ccc";
+        a.fillRect(base.x - 36, base.y + 10, 72, 20);
+        a.beginPath();
+        a.arc(target.x, target.y, 15, 0, 7);
+        a.moveTo(target.x - 24, target.y);
+        a.lineTo(target.x + 24, target.y);
+        a.moveTo(target.x, target.y - 24);
+        a.lineTo(target.x, target.y + 24);
+        a.lineWidth = 1;
+        a.stroke();
+        let prev = 0;
+        $("#read").textContent = [0, 1, 2]
+          .map((i) => {
+            const g =
+              (Math.atan2(P[i].y - P[i + 1].y, P[i + 1].x - P[i].x) * 180) /
+              Math.PI;
+            let d = g - prev;
+            prev = g;
+            d = ((d + 540) % 360) - 180;
+            return "Joint " + (i + 1) + ": " + Math.round(d) + "°";
+          })
+          .join("   ");
+        c.clearRect(0, 0, W, H);
+        const hz = H * 0.45 - scrollY * 0.02;
+        c.strokeStyle = "#ffffff14";
+        c.beginPath();
+        for (let i = -14; i <= 14; i++) {
+          c.moveTo(W / 2 + i * 12 + mx * 30, hz);
+          c.lineTo(W / 2 + i * W * 0.16 + mx * 120, H);
+        }
+        for (let i = 0; i < 14; i++) {
+          const f = ((i + ((t / 1600 + scrollY / 300) % 1)) / 14) ** 2,
+            y = hz + f * (H - hz);
+          c.moveTo(0, y);
+          c.lineTo(W, y);
+        }
+        c.stroke();
+        if (!still) requestAnimationFrame(frame);
+      }
+      addEventListener("resize", size);
+      size();
+      if (!still) {
+        requestAnimationFrame(frame);
+        addEventListener("pointermove", (e) => {
+          mx = e.clientX / W - 0.5;
+          const my = e.clientY / H - 0.5;
+          $("#logo").style.transform =
+            `rotateY(${mx * 28}deg) rotateX(${-my * 28}deg)`;
+        });
+      }
+    </script>
+  </body>
+</html>
